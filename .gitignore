@@ -1,0 +1,26 @@
+# Local deploy configuration and secrets
+deploy.env
+.env
+.env.*
+
+# Local agent and user notes
+AGENTS.md
+CLAUDE.md
+.agents/
+.claude/
+.grok/
+*.local.md
+
+# Logs and editor/OS junk
+*.log
+*.bak
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Build artifacts
+node_modules/
+dist/

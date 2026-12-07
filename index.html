@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ekzegram — an unofficial Telegram Desktop fork</title>
+  <meta name="description" content="A native Telegram Desktop fork with workflow extras: regex link rewriting, draft stash, send as copy, a widget kill switch and more. Free, open source, no telemetry.">
+  <meta name="theme-color" content="#06090f">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://gram.ekze.org/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ekzegram">
+  <meta property="og:url" content="https://gram.ekze.org/">
+  <meta property="og:title" content="ekzegram — an unofficial Telegram Desktop fork">
+  <meta property="og:description" content="Everything you like about Telegram Desktop, plus regex link rewriting, draft stash, send as copy, a widget kill switch and other workflow extras.">
+  <meta property="og:image" content="https://gram.ekze.org/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ekzegram — an unofficial Telegram Desktop fork">
+  <meta name="twitter:description" content="Everything you like about Telegram Desktop, plus workflow extras. Free, open source, no telemetry.">
+  <meta name="twitter:image" content="https://gram.ekze.org/assets/img/og.png">
+
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-widget" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+      <path d="M3 9h18M8 14h5M4 3l16 18"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 3h6v6M10 14 21 3"/>
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="12" height="12" rx="2.5"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      <path d="M8 9h.01M12 9h.01M16 9h.01"/>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+      <path d="M9 7h6"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/>
+      <path d="M1 14h6M9 8h6M17 16h6"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M3 5.1 10.4 4v7.1H3zM11.7 3.9 21 2.5v8.6h-9.3zM3 12.5h7.4v7.1L3 18.5zM11.7 12.5H21v9l-9.3-1.3z"/>
+    </symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+      <path d="m7 9 3 3-3 3M13 15h4"/>
+    </symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M16.37 1.43c0 1.14-.46 2.2-1.2 3.02-.79.88-2.08 1.56-3.14 1.48-.13-1.1.43-2.24 1.15-3.02.8-.88 2.16-1.53 3.19-1.48zM20.94 17.1c-.55 1.28-.82 1.85-1.53 2.98-.99 1.58-2.38 3.55-4.11 3.56-1.53.02-1.93-1-4.01-.99-2.08.01-2.52 1.01-4.05.99-1.73-.02-3.05-1.79-4.04-3.37-2.77-4.41-3.06-9.59-1.35-12.34 1.21-1.95 3.12-3.09 4.92-3.09 1.83 0 2.98 1 4.49 1 1.47 0 2.36-1 4.48-1 1.6 0 3.3.87 4.51 2.38-3.96 2.17-3.32 7.83.69 9.88z"/>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.13-.3-.54-1.53.11-3.19 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.89.12 3.19.77.84 1.24 1.91 1.24 3.23 0 4.63-2.8 5.65-5.48 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5z"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="ekzegram — back to top">
+        <img src="/assets/img/icon-64.png" alt="" width="34" height="34">
+        <span>ekzegram</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-github" href="https://github.com/nyakze/ekzegram" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-aurora" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>Unofficial Telegram Desktop fork</p>
+          <h1>Telegram Desktop, <span class="text-gradient">with the rough edges sanded off.</span></h1>
+          <p class="lede">A native client you already know — plus regex link rewriting, draft stash, send as copy, a widget kill switch and other small things that make a big difference.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" data-download-primary href="/download/windows-installer">
+              <svg class="icon" data-download-icon aria-hidden="true"><use href="#i-windows"/></svg>
+              <span data-download-label>Download for Windows</span>
+              <svg class="icon button-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+            <a class="button button-ghost" href="#download">All platforms</a>
+          </div>
+          <ul class="hero-meta">
+            <li>Free &amp; open source</li>
+            <li>No telemetry</li>
+            <li>Windows · Linux · macOS</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="app-glow" aria-hidden="true"></div>
+          <div class="app-frame">
+            <picture>
+              <source srcset="/assets/img/app-preview.avif" type="image/avif">
+              <source srcset="/assets/img/app-preview.webp" type="image/webp">
+              <img src="/assets/img/app-preview.jpg" width="1600" height="1106" alt="The ekzegram desktop app showing a Telegram chat" fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <div class="float-card float-card-a" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>
+            <span>Regex link rewrite</span>
+          </div>
+          <div class="float-card float-card-b" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>
+            <span>Draft stashed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="trust-strip reveal">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Same Telegram core</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Encrypted Secret Chats</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Syncs across devices</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Separate profile</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">01 / Features</p>
+          <h2>Everything you expect. <span class="text-gradient">Plus the extras you keep wishing for.</span></h2>
+          <p>All fork-specific settings live in their own <strong>ekzegram</strong> section of Settings. The rest is stock Telegram Desktop.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-widget"/></svg></div>
+            <h3>Widget kill switch</h3>
+            <p>Bot HTML widgets are replaced with a quiet placeholder. Mini Apps keep working as usual.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></div>
+            <h3>Link rewriting</h3>
+            <p>Regex rules rewrite pasted URLs on the fly — with an undo toast when a rule catches the wrong link.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></div>
+            <h3>Open links externally</h3>
+            <p>Send any link through your own URI scheme, like <code>potplayer://</code>, instead of the built-in browser.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></div>
+            <h3>Send as copy</h3>
+            <p>Resend a message as a brand-new one, without the “Forwarded from” header.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></div>
+            <h3>Message menu extras</h3>
+            <p>Save a selection as Markdown, depersonalize names, group media into an album, share or search any message.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></div>
+            <h3>Draft stash</h3>
+            <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to stash the current draft — text, replies and pending files — then restore it later.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></div>
+            <h3>Quality-of-life tweaks</h3>
+            <p>Auto-copy login codes, self-submitting passcodes, last-seen in the chat list, mute all, up to 30 accounts.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
+            <h3>Downgrade safety</h3>
+            <p>If an older build opens a newer <code>tdata</code> folder, it is moved intact to <code>tdata_backup</code> instead of being corrupted.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-split">
+      <div class="container split-grid">
+        <div class="core-visual reveal" aria-hidden="true">
+          <div class="core-halo"></div>
+          <div class="core-orbit"></div>
+          <div class="core-icon-shell">
+            <img src="/assets/img/icon-512.png" alt="" width="512" height="512">
+          </div>
+          <span class="orbit-tag orbit-tag-1">Native C++</span>
+          <span class="orbit-tag orbit-tag-2">Same sync</span>
+          <span class="orbit-tag orbit-tag-3">Own profile</span>
+        </div>
+        <div class="split-copy reveal">
+          <p class="eyebrow">02 / Under the hood</p>
+          <h2>The same engine, <span class="text-gradient">with a different personality.</span></h2>
+          <p>ekzegram is built directly on Telegram Desktop and follows upstream closely. The core stays native, fast and familiar; the fork only adds a small, carefully maintained stack of changes on top.</p>
+          <ul class="check-list">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Native C++ client, not a web wrapper</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>End-to-end encrypted Secret Chats</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Separate profile next to the official app</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Fresh Linux, Windows and macOS builds</li>
+          </ul>
+          <div class="stats">
+            <div><strong>3</strong><span>desktop platforms</span></div>
+            <div><strong>30</strong><span>accounts max</span></div>
+            <div><strong>0</strong><span>telemetry</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-download" id="download">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">03 / Download</p>
+          <h2>Get <span class="text-gradient">ekzegram.</span></h2>
+          <p>Installer and portable builds for every desktop platform. Every download comes straight from the latest GitHub release.</p>
+        </div>
+
+        <div class="release-line reveal">
+          <span class="release-pill"><span class="release-dot"></span>Latest release · v7.5.1</span>
+          <a href="https://github.com/nyakze/ekzegram/releases" target="_blank" rel="noopener noreferrer">Release notes</a>
+          <a href="/download/checksums">SHA-256 checksums</a>
+        </div>
+
+        <div class="download-grid">
+          <article class="download-card reveal" data-platform="windows">
+            <div class="download-top">
+              <div class="platform-icon"><svg class="icon" aria-hidden="true"><use href="#i-windows"/></svg></div>
+              <span class="current-badge">Your system</span>
+            </div>
+            <h3>Windows</h3>
+            <p class="download-meta">x64 · installer or portable</p>
+            <div class="download-links">
+              <a class="download-link" href="/download/windows-installer"><span>Installer</span><span class="file-tag">.exe</span></a>
+              <a class="download-link" href="/download/windows-portable"><span>Portable</span><span class="file-tag">.zip</span></a>
+            </div>
+          </article>
+
+          <article class="download-card reveal" data-platform="linux">
+            <div class="download-top">
+              <div class="platform-icon"><svg class="icon" aria-hidden="true"><use href="#i-linux"/></svg></div>
+              <span class="current-badge">Your system</span>
+            </div>
+            <h3>Linux</h3>
+            <p class="download-meta">x86-64 · portable archive</p>
+            <div class="download-links">
+              <a class="download-link" href="/download/linux"><span>Download</span><span class="file-tag">.tar.xz</span></a>
+            </div>
+          </article>
+
+          <article class="download-card reveal" data-platform="macos-arm64">
+            <div class="download-top">
+              <div class="platform-icon"><svg class="icon" aria-hidden="true"><use href="#i-apple"/></svg></div>
+              <span class="current-badge">Your system</span>
+            </div>
+            <h3>macOS</h3>
+            <p class="download-meta">Apple Silicon · arm64</p>
+            <div class="download-links">
+              <a class="download-link" href="/download/macos-arm64"><span>Download</span><span class="file-tag">.dmg</span></a>
+            </div>
+          </article>
+
+          <article class="download-card reveal" data-platform="macos-intel">
+            <div class="download-top">
+              <div class="platform-icon"><svg class="icon" aria-hidden="true"><use href="#i-apple"/></svg></div>
+              <span class="current-badge">Your system</span>
+            </div>
+            <h3>macOS Intel</h3>
+            <p class="download-meta">Intel · x86-64</p>
+            <div class="download-links">
+              <a class="download-link" href="/download/macos-intel"><span>Download</span><span class="file-tag">.dmg</span></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="download-note reveal">
+          <svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>
+          <p>Builds are unsigned, so Windows SmartScreen or macOS Gatekeeper may ask you to confirm on first launch. Compare the SHA-256 checksums if you want to be sure.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">04 / FAQ</p>
+          <h2>Good to know.</h2>
+        </div>
+
+        <div class="faq-list reveal">
+          <details>
+            <summary>Is ekzegram an official Telegram app?</summary>
+            <p>No. It is an independent, unofficial fork of Telegram Desktop. It is not affiliated with or endorsed by Telegram, and the name “Telegram” is used only to refer to the original product.</p>
+          </details>
+          <details>
+            <summary>Can I install it alongside Telegram Desktop?</summary>
+            <p>Yes. ekzegram keeps its own name, icon and profile, so both apps can be installed and used side by side on the same machine.</p>
+          </details>
+          <details>
+            <summary>Does ekzegram collect any data?</summary>
+            <p>No telemetry, no analytics, no advertising. Crash reporting and the official auto-updater are disabled at build time. Portable builds check GitHub for a new release at most once a day; that request contains no personal data and can be turned off in Settings. See the <a href="https://github.com/nyakze/ekzegram/blob/dev/PRIVACY.md" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+          </details>
+          <details>
+            <summary>Are the builds signed?</summary>
+            <p>No. The binaries are unsigned, so Windows SmartScreen or macOS Gatekeeper may warn you on first launch. You can compare the published SHA-256 checksums against your download.</p>
+          </details>
+          <details>
+            <summary>Which platforms are supported?</summary>
+            <p>Windows x64, Linux x86-64, and macOS on both Apple Silicon and Intel. It is a desktop client; there is no mobile version.</p>
+          </details>
+          <details>
+            <summary>How do updates work?</summary>
+            <p>The built-in updater is disabled. Portable builds can show a notice when a newer GitHub release appears, but nothing is downloaded or installed automatically — grab the new build from the releases page when you want it.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="ekzegram — back to top">
+            <img src="/assets/img/icon-64.png" alt="" width="34" height="34">
+            <span>ekzegram</span>
+          </a>
+          <p>An unofficial Telegram Desktop fork with workflow extras and no telemetry.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#download">Download</a></li>
+            <li><a href="https://github.com/nyakze/ekzegram/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+            <li><a href="/download/checksums">Checksums</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Project</h3>
+          <ul>
+            <li><a href="https://github.com/nyakze/ekzegram" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://github.com/nyakze/ekzegram/issues" target="_blank" rel="noopener noreferrer">Issues</a></li>
+            <li><a href="https://github.com/nyakze/ekzegram/blob/dev/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+            <li><a href="https://github.com/nyakze/ekzegram/blob/dev/LICENSE" target="_blank" rel="noopener noreferrer">License</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Upstream</h3>
+          <ul>
+            <li><a href="https://github.com/telegramdesktop/tdesktop" target="_blank" rel="noopener noreferrer">Telegram Desktop</a></li>
+            <li><a href="https://github.com/forkgram/tdesktop" target="_blank" rel="noopener noreferrer">Forkgram</a></li>
+            <li><a href="https://telegram.org/privacy" target="_blank" rel="noopener noreferrer">Telegram privacy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ekzegram contributors. GPLv3 with the OpenSSL exception.</p>
+        <p>Unofficial fork. Not affiliated with Telegram Messenger LLP.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
