@@ -54,10 +54,12 @@ is not stored in this repository.
 
 ## Updating the version
 
-The "Latest release" pill in `index.html` is intentionally static. Update the
-version string there when a new ekzegram release is published. Download links
-point at `/download/...` redirects that resolve to the
-`releases/latest/download/...` assets on GitHub, so they never need updating.
+The "Latest release" pill uses the `data-release-version` fallback in
+`index.html` for local previews. The production deployment replaces it with
+the latest normal GitHub release, so the version does not need a commit for
+every release. Download links point at `/download/...` redirects that resolve
+to the `releases/latest/download/...` assets on GitHub and never need
+updating.
 
 ## License
 
