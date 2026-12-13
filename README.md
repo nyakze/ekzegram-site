@@ -1,10 +1,10 @@
 # ekzegram landing page
 
-## Deployment
+Static, dependency-free landing page for
+[ekzegram](https://github.com/nyakze/ekzegram), served at
+<https://gram.ekze.org>.
 
-Deploy and status are run by the user through the root-owned wrappers on
-the host. Do not run them from this project checkout. Production is
-root-owned `/opt/ekzegram-site`; ask the user to push changes.
+
 ## Files
 
 ```
