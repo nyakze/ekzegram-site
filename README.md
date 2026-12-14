@@ -69,7 +69,7 @@ The "Latest release" pill uses the `data-release-version` fallback in
 `index.html` for local previews. The gram.ekze.org production deployment
 replaces it with the latest normal GitHub release, so the version does not
 need a commit for every release. The deploy wrapper only rewrites the English
-`index.html`; the Russian page deliberately shows "Последний релиз" without a
+`index.html`; the Russian page deliberately shows "Свежий релиз" without a
 version so it cannot go stale. The generic `deploy.sh` uploads files as-is and
 does not perform this replacement. Download links point at `/download/...`
 redirects that resolve to the `releases/latest/download/...` assets on GitHub

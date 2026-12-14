@@ -1,7 +1,7 @@
 {
   "name": "ekzegram",
   "short_name": "ekzegram",
-  "description": "Неофициальный форк Telegram Desktop с дополнительными возможностями.",
+  "description": "Тот же Telegram Desktop, только с полезными мелочами и без телеметрии.",
   "lang": "ru",
   "start_url": "/ru/",
   "scope": "/ru/",
