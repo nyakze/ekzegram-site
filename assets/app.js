@@ -24,24 +24,26 @@
     revealItems.forEach((item) => observer.observe(item));
   }
 
+  const isRussian = document.documentElement.lang.toLowerCase().startsWith("ru");
+
   const downloads = {
     windows: {
-      label: "Download for Windows",
+      label: isRussian ? "Скачать для Windows" : "Download for Windows",
       href: "/download/windows-installer",
       icon: "#i-windows",
     },
     linux: {
-      label: "Download for Linux",
+      label: isRussian ? "Скачать для Linux" : "Download for Linux",
       href: "/download/linux",
       icon: "#i-linux",
     },
     "macos-arm64": {
-      label: "Download for macOS",
+      label: isRussian ? "Скачать для macOS" : "Download for macOS",
       href: "/download/macos-arm64",
       icon: "#i-apple",
     },
     "macos-intel": {
-      label: "Download for macOS",
+      label: isRussian ? "Скачать для macOS" : "Download for macOS",
       href: "/download/macos-intel",
       icon: "#i-apple",
     },

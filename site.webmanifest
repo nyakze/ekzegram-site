@@ -2,6 +2,7 @@
   "name": "ekzegram",
   "short_name": "ekzegram",
   "description": "An unofficial Telegram Desktop fork with workflow extras.",
+  "lang": "en",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#06090f",

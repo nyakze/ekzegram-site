@@ -8,12 +8,14 @@ Static, dependency-free landing page for
 ## Files
 
 ```
-index.html             landing page
+index.html             landing page (English, /)
+ru/index.html          landing page (Russian, /ru/)
 404.html               not-found page
 assets/styles.css      all styles
 assets/app.js          platform detection and reveal animations
-assets/fonts/          self-hosted Inter variable font (latin subset)
-assets/img/            icons, app screenshot, Open Graph image
+assets/fonts/          self-hosted Inter variable font (Latin and Cyrillic subsets, OFL license)
+assets/img/            icons, app screenshot, Open Graph images
+ru/site.webmanifest    Russian PWA manifest
 robots.txt
 sitemap.xml
 site.webmanifest
@@ -50,13 +52,26 @@ chmod 600 deploy.env
 The site is served by a reverse proxy on a private VPS. Server configuration
 is not stored in this repository.
 
+## Languages
+
+English lives at `/` and Russian at `/ru/`. Both pages are standalone HTML
+files that share `assets/styles.css` and `assets/app.js`. Keep the two copies
+in sync when changing page structure or copy. The language switch, canonical
+URLs, `hreflang` metadata and `sitemap.xml` alternates are maintained by hand.
+
+`assets/app.js` localizes the platform download button from the `lang`
+attribute on `<html>`. The Russian page uses `assets/img/og-ru.png` for social
+previews and `/ru/site.webmanifest` for PWA metadata.
+
 ## Updating the version
 
 The "Latest release" pill uses the `data-release-version` fallback in
 `index.html` for local previews. The gram.ekze.org production deployment
 replaces it with the latest normal GitHub release, so the version does not
-need a commit for every release. The generic `deploy.sh` uploads files as-is
-and does not perform this replacement. Download links point at `/download/...`
+need a commit for every release. The deploy wrapper only rewrites the English
+`index.html`; the Russian page deliberately shows "Последний релиз" without a
+version so it cannot go stale. The generic `deploy.sh` uploads files as-is and
+does not perform this replacement. Download links point at `/download/...`
 redirects that resolve to the `releases/latest/download/...` assets on GitHub
 and never need updating.
 
